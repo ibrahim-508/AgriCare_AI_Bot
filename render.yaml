@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: agricare-ai
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm install && npm run build
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: agricare-db
+          property: connectionString
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: llama-3.3-70b-versatile
+      - key: VISION_MODEL
+        value: meta-llama/llama-4-scout-17b-16e-instruct
+databases:
+  - name: agricare-db
+    plan: basic-256mb
