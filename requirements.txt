@@ -11,4 +11,11 @@ bcrypt==4.0.1
 openai==1.78.1
 Pillow==11.2.1
 pypdf==5.5.0
-pip install -r requirements.txt && cd frontend && npm install && npm run build
+
+
+
+
+
+
+
+
