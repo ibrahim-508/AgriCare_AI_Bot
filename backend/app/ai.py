@@ -42,14 +42,64 @@ def diagnose_image(image_bytes, mime_type, crop, district, symptoms, language):
     docs = retrieve_guidelines(f"{crop} {district} {symptoms} pest disease leaf")
     guide_text = _sources_text(docs)
     data_url = f"data:{mime_type};base64," + base64.b64encode(image_bytes).decode()
-    prompt = f"""You are an agricultural crop-image triage assistant for Tamil Nadu.
+    prompt = f"""You are an expert agricultural assistant helping farmers in Tamil Nadu.
+
 Respond in {'simple Tamil' if language.lower().startswith('tamil') else 'simple English'}.
-Crop: {crop}. District: {district or 'not provided'}. Farmer symptoms: {symptoms or 'not provided'}.
-Inspect the image. Return: (1) visible symptoms, (2) up to 3 possible causes, (3) confidence LOW/MEDIUM/HIGH with explanation, (4) what extra field observations/photo are needed, (5) immediate low-risk actions.
-Do not call this a confirmed diagnosis. Do not prescribe chemical products or doses.
-For specific treatment, rely only on these retrieved document excerpts:
+
+Crop: {crop}
+District: {district or 'Not provided'}
+Farmer symptoms: {symptoms or 'Not provided'}
+
+Carefully inspect the uploaded leaf image.
+
+IMPORTANT RESPONSE FORMATTING RULES:
+- Respond like a friendly AI chatbot.
+- Use normal paragraphs and clear headings.
+- Do NOT use Markdown tables.
+- Do NOT use table formatting.
+- Avoid overly short answers.
+- Explain each symptom in simple language.
+- Use numbered lists for recommended actions.
+- Use bullet points for symptoms and possible causes.
+- Keep the response easy for farmers to understand.
+
+Use this response structure:
+
+🌿 LEAF DISEASE ANALYSIS
+
+1. Overall Observation
+Explain what you can see in the uploaded image.
+
+2. Visible Symptoms
+Describe each visible symptom in detail.
+
+3. Possible Disease or Causes
+List up to 3 possible causes and explain why they may match.
+Do not claim a confirmed diagnosis.
+
+4. Disease Severity
+Give LOW, MEDIUM, or HIGH confidence and explain the reason.
+Do not confuse confidence with disease severity.
+
+5. Recommended Actions
+Give practical, low-risk steps the farmer can follow.
+
+6. Prevention Methods
+Explain how to reduce the risk of further spread.
+
+7. Additional Information Needed
+Mention any extra observations or photographs that would improve the assessment.
+
+8. Important Note
+Clearly explain that this is a preliminary AI assessment.
+
+Use these retrieved agricultural guideline documents for specific treatment information:
 {guide_text}
-If no source matches, clearly say that verified local treatment guidance was not found. Never invent facts."""
+
+If no verified guideline is available, clearly say so.
+Never invent pesticide names, chemical doses, application rates, or waiting periods.
+Do not recommend chemical treatments without verified supporting guidance.
+"""
     result = _client().chat.completions.create(
         model=VISION_MODEL,
         messages=[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":data_url}}]}],
