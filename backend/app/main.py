@@ -23,7 +23,9 @@ app = FastAPI(title="AgriCare AI API", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+    "http://localhost:5173",
+    "https://agricarebot.netlify.app/"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
