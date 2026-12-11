@@ -21,15 +21,20 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="AgriCare AI API", version="1.1.0")
 
+
+from fastapi.middleware.cors import CORSMiddleware
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "https://agricarebot.netlify.app/"],
-    allow_credentials=False,
+        "http://localhost:5173",
+        "https://agricarebot.netlify.app",
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 
 class RegisterIn(BaseModel):
